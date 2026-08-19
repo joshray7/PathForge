@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Page not found — PathForge{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card" style="text-align: center;">
+    <span class="eyebrow">404</span>
+    <h1 style="margin-top: var(--space-2);">This path doesn't exist.</h1>
+    <p style="margin-top: var(--space-2);">The page you're looking for isn't here. Let's get you back on track.</p>
+    <a href="{{ url_for('main.home') }}" class="btn btn-primary" style="margin-top: var(--space-4);">Back to PathForge</a>
+  </div>
+</div>
+{% endblock %}

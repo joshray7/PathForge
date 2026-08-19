@@ -1,0 +1,30 @@
+{% extends "app_shell.html" %}
+{% block title %}{{ lesson.title }} — PathForge{% endblock %}
+
+{% block app_content %}
+<a href="{{ url_for('main.module_detail', module_id=module.id) }}" style="color: var(--text-muted); font-size: 0.85rem;">← Back to {{ module.title }}</a>
+
+<div style="margin-top: var(--space-3); max-width: 640px;">
+  <span class="label-mono">LESSON {{ lesson.number }} · {{ lesson.estimated_minutes }} MIN</span>
+  <h2 style="margin-top: 6px;">{{ lesson.title }}</h2>
+  <p style="margin-top: var(--space-2);">{{ lesson.description }}</p>
+
+  <div class="card" style="margin-top: var(--space-4); background: var(--surface-2);">
+    <span class="label-mono">LESSON CONTENT</span>
+    <p style="margin-top: var(--space-2);">
+      Full lesson content (video, reading, code walkthrough) is a later build-out.
+      For now this page tracks completion so your roadmap progress stays accurate.
+    </p>
+  </div>
+
+  <div style="margin-top: var(--space-4);">
+    {% if completed %}
+      <span class="btn btn-secondary" style="opacity: 0.7;">✓ Completed</span>
+    {% else %}
+      <form method="POST">
+        <button type="submit" class="btn btn-primary">Mark lesson complete</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

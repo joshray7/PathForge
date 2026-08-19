@@ -1,0 +1,56 @@
+{% extends "app_shell.html" %}
+{% block title %}Projects — PathForge{% endblock %}
+
+{% block app_content %}
+<span class="label-mono">{{ career_path.name | upper }}</span>
+<h2 style="margin-top: 6px;">Projects that prove your skills.</h2>
+<p style="margin-top: var(--space-2);">Ship these to build a portfolio real employers will look at.</p>
+
+<div class="project-grid">
+  {% for entry in projects_with_status %}
+  {% set project = entry.project %}
+  <div class="card stack gap-2 project-card">
+    <span class="label-mono">{{ project.difficulty | upper }} · {{ project.estimated_time }}</span>
+    <h3>{{ project.title }}</h3>
+    <p>{{ project.description }}</p>
+
+    <div class="row gap-2" style="flex-wrap: wrap; margin-top: var(--space-2);">
+      {% for skill in project.skills %}
+        <span class="skill-tag">{{ skill }}</span>
+      {% endfor %}
+    </div>
+
+    <div style="margin-top: var(--space-3);">
+      {% if entry.status == 'complete' %}
+        <span class="btn btn-secondary" style="opacity: 0.7;">✓ Shipped</span>
+      {% elif entry.status == 'in_progress' %}
+        <form method="POST" action="{{ url_for('main.project_complete', project_id=project.id) }}">
+          <button type="submit" class="btn btn-primary">Mark shipped</button>
+        </form>
+      {% else %}
+        <form method="POST" action="{{ url_for('main.project_start', project_id=project.id) }}">
+          <button type="submit" class="btn btn-secondary">Start project</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <p>Projects for this career are coming soon.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .project-card form {
+    margin: 0;
+  }
+</style>
+{% endblock %}

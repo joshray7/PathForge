@@ -1,0 +1,41 @@
+{% extends "app_shell.html" %}
+{% block title %}My Roadmap — PathForge{% endblock %}
+
+{% block app_content %}
+<span class="label-mono">{{ career_path.name | upper }}</span>
+<h2 style="margin-top: 6px;">Your roadmap</h2>
+<p style="margin-top: var(--space-2);">Goal: {{ roadmap.goal }} · {{ roadmap.weekly_hours }} a week</p>
+
+<div class="stack gap-3" style="margin-top: var(--space-4);">
+  {% for entry in modules_progress %}
+  <div class="card roadmap-module-card">
+    <div class="row" style="justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-2);">
+      <div>
+        <span class="label-mono">MODULE {{ entry.module.number }} · {{ entry.module.time_period | upper }}</span>
+        <h3 style="margin-top: 6px;">
+          {% if entry.status == 'locked' %}🔒 {% endif %}{{ entry.module.title }}
+        </h3>
+        <p style="margin-top: 6px; max-width: 480px;">{{ entry.module.description }}</p>
+      </div>
+
+      <div style="text-align: right; min-width: 140px;">
+        <span class="label-mono">{{ entry.lessons_completed }}/{{ entry.lessons_total }} LESSONS</span>
+        <div class="progress-track" style="margin-top: 8px; width: 140px;">
+          <div class="progress-fill" style="width: {{ entry.percent }}%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: var(--space-3);">
+      {% if entry.status == 'locked' %}
+        <span class="btn btn-secondary" style="opacity: 0.5; cursor: not-allowed;">Locked</span>
+      {% elif entry.status == 'complete' %}
+        <a href="{{ url_for('main.module_detail', module_id=entry.module.id) }}" class="btn btn-secondary">Review module</a>
+      {% else %}
+        <a href="{{ url_for('main.module_detail', module_id=entry.module.id) }}" class="btn btn-primary">Continue module</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "app_shell.html" %}
+{% block title %}Profile — PathForge{% endblock %}
+
+{% block app_content %}
+<div class="row gap-3" style="align-items: center; flex-wrap: wrap;">
+  <div class="profile-avatar">{{ current_user.name[0] | upper }}</div>
+  <div>
+    <h2>{{ current_user.name }}</h2>
+    <p style="margin-top: 4px;">{{ career_path.name }} · {{ roadmap.goal }}</p>
+    <span class="label-mono" style="display: inline-block; margin-top: 6px;">
+      JOINED {{ current_user.created_at.strftime('%B %Y') | upper }}
+    </span>
+  </div>
+  <a href="{{ url_for('main.roadmap_setup') }}" class="btn btn-secondary" style="margin-left: auto;">Update path</a>
+</div>
+
+<div class="profile-stats-grid">
+  <div class="card">
+    <span class="label-mono">STREAK</span>
+    <h3 style="margin-top: var(--space-2);">🔥 {{ current_user.streak_count }} days</h3>
+  </div>
+  <div class="card">
+    <span class="label-mono">HOURS INVESTED</span>
+    <h3 style="margin-top: var(--space-2);">{{ stats.hours_invested }}h</h3>
+  </div>
+  <div class="card">
+    <span class="label-mono">ROADMAP MILESTONES</span>
+    <h3 style="margin-top: var(--space-2);">{{ completed_modules }}/{{ total_modules }}</h3>
+  </div>
+  <div class="card">
+    <span class="label-mono">PROJECTS SHIPPED</span>
+    <h3 style="margin-top: var(--space-2);">{{ stats.projects_shipped }}/{{ stats.projects_total }}</h3>
+  </div>
+</div>
+
+<div class="card" style="margin-top: var(--space-4);">
+  <span class="label-mono">SKILLS PRACTISED</span>
+  <div class="row gap-2" style="flex-wrap: wrap; margin-top: var(--space-3);">
+    {% for skill in skills_practised %}
+      <span class="skill-tag">{{ skill }}</span>
+    {% else %}
+      <p>Complete a project to start building your skill list.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card" style="margin-top: var(--space-4);">
+  <span class="label-mono">COMPLETED PROJECTS</span>
+  {% if completed_projects %}
+    <div class="stack gap-2" style="margin-top: var(--space-3);">
+      {% for project in completed_projects %}
+        <div class="row" style="justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border);">
+          <span>{{ project.title }}</span>
+          <span class="label-mono">{{ project.difficulty | upper }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="margin-top: var(--space-2);">Nothing shipped yet — head to Projects to start your first one.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+  .profile-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--gradient-primary);
+    color: #06070B;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+
+  .profile-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+</style>
+{% endblock %}

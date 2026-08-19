@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Create your account — PathForge{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header stack gap-2">
+      <span class="eyebrow">START FOR FREE</span>
+      <h1>Start building your future.</h1>
+      {% if selected_career %}
+        <p>Your {{ selected_career }} path is waiting.</p>
+      {% else %}
+        <p>Create an account, then we'll build your personal roadmap.</p>
+      {% endif %}
+    </div>
+
+    <form method="POST" class="card stack">
+      {% if selected_career %}
+        <input type="hidden" name="career" value="{{ selected_career }}">
+      {% endif %}
+
+      <div class="field">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" value="{{ name or '' }}" required autocomplete="name">
+      </div>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" value="{{ email or '' }}" required autocomplete="email">
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required autocomplete="new-password" minlength="8">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

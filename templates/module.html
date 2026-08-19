@@ -1,0 +1,64 @@
+{% extends "app_shell.html" %}
+{% block title %}{{ module.title }} — PathForge{% endblock %}
+
+{% block app_content %}
+<a href="{{ url_for('main.roadmap') }}" style="color: var(--text-muted); font-size: 0.85rem;">← Back to roadmap</a>
+
+<div style="margin-top: var(--space-3);">
+  <span class="label-mono">MODULE {{ module.number }} · {{ module.time_period | upper }}</span>
+  <h2 style="margin-top: 6px;">{{ module.title }}</h2>
+  <p style="margin-top: var(--space-2); max-width: 560px;">{{ module.description }}</p>
+</div>
+
+<div class="progress-track" style="margin-top: var(--space-3); max-width: 400px;">
+  <div class="progress-fill" style="width: {{ entry.percent }}%;"></div>
+</div>
+
+<div class="stack gap-2" style="margin-top: var(--space-4);">
+  {% for lesson in module.lessons %}
+  {% set done = lesson.id in entry.completed_lesson_ids %}
+  <div class="card lesson-row">
+    <div class="row gap-3" style="align-items: center;">
+      <span class="lesson-marker {{ 'lesson-marker-done' if done else '' }}">
+        {% if done %}✓{% else %}{{ lesson.number }}{% endif %}
+      </span>
+      <div style="flex: 1;">
+        <h3 style="font-size: 1rem;">{{ lesson.title }}</h3>
+        <p style="margin-top: 2px;">{{ lesson.description }}</p>
+        <span class="label-mono" style="margin-top: 4px; display: inline-block;">{{ lesson.estimated_minutes }} MIN</span>
+      </div>
+      <a href="{{ url_for('main.lesson_detail', lesson_id=lesson.id) }}" class="btn {{ 'btn-secondary' if done else 'btn-primary' }}">
+        {{ 'Review' if done else 'Start' }}
+      </a>
+    </div>
+  </div>
+  {% else %}
+  <p>Lessons for this module are coming soon.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+  .lesson-marker {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .lesson-marker-done {
+    background: rgba(199, 255, 119, 0.12);
+    border-color: rgba(199, 255, 119, 0.4);
+    color: var(--lime);
+  }
+</style>
+{% endblock %}

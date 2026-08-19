@@ -1,0 +1,135 @@
+{% extends "app_shell.html" %}
+{% block title %}Overview — PathForge{% endblock %}
+
+{% block app_content %}
+<div class="row" style="justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-3);">
+  <div>
+    <span class="label-mono">{{ today.strftime('%A, %d %B') | upper }}</span>
+    <h2 style="margin-top: 6px;">Overview</h2>
+  </div>
+  <span class="streak-badge">🔥 {{ current_user.streak_count }}-day streak</span>
+</div>
+
+<div class="row gap-2" style="justify-content: space-between; align-items: flex-end; margin-top: var(--space-3); flex-wrap: wrap;">
+  <p style="font-size: 1.05rem; color: var(--text);">
+    Good morning, {{ current_user.name }}. You're
+    <strong style="color: var(--blue);">{{ stats.progress_percent }}%</strong>
+    through your {{ career_path.name }} path.
+  </p>
+  {% if current_lesson %}
+    <a href="{{ url_for('main.lesson_detail', lesson_id=current_lesson.id) }}" class="btn btn-primary">Continue learning</a>
+  {% endif %}
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="card">
+    <span class="label-mono">ROADMAP PROGRESS</span>
+    <h2 style="margin-top: var(--space-2);">{{ stats.progress_percent }}%</h2>
+  </div>
+  <div class="card">
+    <span class="label-mono">TIME INVESTED</span>
+    <h2 style="margin-top: var(--space-2);">{{ stats.hours_invested }}h</h2>
+  </div>
+  <div class="card">
+    <span class="label-mono">PROJECTS SHIPPED</span>
+    <h2 style="margin-top: var(--space-2);">{{ stats.projects_shipped }}/{{ stats.projects_total }}</h2>
+  </div>
+</div>
+
+<!-- Continue learning -->
+<div class="card" style="margin-top: var(--space-4);">
+  <span class="label-mono">CONTINUE LEARNING</span>
+  {% if current_lesson %}
+    <p style="margin-top: 6px; color: var(--text-muted); font-size: 0.85rem;">{{ current_module.title }}</p>
+    <h3 style="margin-top: 4px;">{{ current_lesson.title }}</h3>
+    <p style="margin-top: 4px;">{{ current_lesson.description }}</p>
+    <a href="{{ url_for('main.lesson_detail', lesson_id=current_lesson.id) }}" class="btn btn-primary" style="margin-top: var(--space-3);">Resume lesson</a>
+  {% else %}
+    <h3 style="margin-top: 6px;">You're all caught up.</h3>
+    <p style="margin-top: 4px;">Every lesson in your roadmap is complete. Check your projects to keep building.</p>
+  {% endif %}
+</div>
+
+<!-- Roadmap status -->
+<div style="margin-top: var(--space-4);">
+  <div class="row" style="justify-content: space-between; align-items: baseline;">
+    <h3>Your roadmap</h3>
+    <a href="{{ url_for('main.roadmap') }}" style="color: var(--blue); font-size: 0.9rem;">View full roadmap →</a>
+  </div>
+
+  <div class="module-status-list">
+    {% for entry in modules_progress %}
+    <div class="card module-status-card">
+      <div class="row" style="justify-content: space-between; align-items: flex-start;">
+        <div>
+          <span class="label-mono">MODULE {{ entry.module.number }} · {{ entry.module.time_period | upper }}</span>
+          <h3 style="margin-top: 6px;">{{ entry.module.title }}</h3>
+        </div>
+        {% if entry.status == 'complete' %}
+          <span class="status-pill status-complete">Complete</span>
+        {% elif entry.status == 'active' %}
+          <span class="status-pill status-active">Active</span>
+        {% else %}
+          <span class="status-pill status-locked">🔒 Locked</span>
+        {% endif %}
+      </div>
+      <div class="progress-track" style="margin-top: var(--space-3);">
+        <div class="progress-fill" style="width: {{ entry.percent }}%;"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Projects preview -->
+<div style="margin-top: var(--space-4);">
+  <div class="row" style="justify-content: space-between; align-items: baseline;">
+    <h3>Projects that prove your skills.</h3>
+    <a href="{{ url_for('main.projects') }}" style="color: var(--blue); font-size: 0.9rem;">View project library →</a>
+  </div>
+
+  <div class="stats-grid" style="margin-top: var(--space-3);">
+    {% for project in recommended_projects %}
+    <div class="card">
+      <span class="label-mono">{{ project.difficulty | upper }} · {{ project.estimated_time }}</span>
+      <h3 style="margin-top: 6px;">{{ project.title }}</h3>
+      <p style="margin-top: 4px;">{{ project.description }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<!-- Dashboard-only layout styles -->
+<style>
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .module-status-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .status-pill {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .status-complete { background: rgba(199, 255, 119, 0.1); color: var(--lime); border: 1px solid rgba(199, 255, 119, 0.3); }
+  .status-active { background: rgba(112, 151, 255, 0.1); color: var(--blue); border: 1px solid rgba(112, 151, 255, 0.3); }
+  .status-locked { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+</style>
+{% endblock %}

@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+{% block title %}PathForge — Forge your path. Build your future.{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+  <div class="navbar-inner">
+    <span class="nav-logo">◆ PathForge</span>
+    <ul class="nav-links">
+      <li><a href="#careers">Careers</a></li>
+      {% if current_user.is_authenticated %}
+        <li><a href="{{ url_for('main.projects') }}">Projects</a></li>
+        <li><a href="{{ url_for('main.mentor') }}">AI Mentor</a></li>
+        <li><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
+      {% else %}
+        <li><a href="{{ url_for('auth.login') }}">Projects</a></li>
+        <li><a href="{{ url_for('auth.login') }}">AI Mentor</a></li>
+        <li><a href="{{ url_for('auth.login') }}">Log in</a></li>
+      {% endif %}
+    </ul>
+    <a href="{{ url_for('auth.signup') }}" class="btn btn-primary" style="padding: 8px 16px;">Build your path</a>
+  </div>
+</nav>
+
+<!-- Split hero -->
+<div class="container hero-split">
+  <div class="hero-copy">
+    <span class="eyebrow">YOUR FUTURE. DESIGNED.</span>
+    <h1 style="margin-top: var(--space-3);">Forge your path.<br>Build your future.</h1>
+    <p style="margin-top: var(--space-3); max-width: 440px; font-size: 1.05rem;">
+      PathForge turns a vague career ambition into a practical, personalised action plan —
+      learning modules, portfolio projects, progress tracking, and an AI mentor.
+    </p>
+
+    <form action="{{ url_for('auth.signup') }}" method="GET" class="row gap-2 hero-search">
+      <input type="text" name="career" placeholder="What career are you building?">
+      <button type="submit" class="btn btn-primary">Forge my path</button>
+    </form>
+
+    <p class="label-mono" style="margin-top: var(--space-3);">JOINED BY 2,400+ BUILDERS THIS MONTH</p>
+  </div>
+
+  <!-- Dashboard preview mockup -->
+  <div class="card card-glow-blue hero-preview">
+    <div class="row" style="justify-content: space-between; align-items: flex-start;">
+      <div>
+        <span class="label-mono">SOFTWARE ENGINEER</span>
+        <h3 style="margin-top: 6px;">Frontend Developer Path</h3>
+      </div>
+      <span class="streak-badge">🔥 12</span>
+    </div>
+
+    <div class="stack gap-2" style="margin-top: var(--space-4);">
+      <div class="row" style="justify-content: space-between;">
+        <span class="label-mono">OVERALL PROGRESS</span>
+        <span class="label-mono">64%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: 64%;"></div>
+      </div>
+      <span class="label-mono">32 OF 50 COMPLETED</span>
+    </div>
+
+    <div class="stack gap-2" style="margin-top: var(--space-4);">
+      <div class="hero-phase-row">
+        <span>1 · Foundations</span>
+        <span class="status-pill status-complete">Completed</span>
+      </div>
+      <div class="hero-phase-row">
+        <span>2 · Core Skills</span>
+        <span class="status-pill status-complete">Completed</span>
+      </div>
+      <div class="hero-phase-row">
+        <span>3 · Frontend Libraries</span>
+        <span class="status-pill status-active">In progress</span>
+      </div>
+      <div class="hero-phase-row" style="opacity: 0.5;">
+        <span>4 · Advanced Concepts</span>
+        <span class="status-pill status-locked">Not started</span>
+      </div>
+    </div>
+
+    <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-block" style="margin-top: var(--space-4);">Continue learning</a>
+  </div>
+</div>
+
+<!-- Trust strip — auto-advancing logo carousel -->
+<div class="trust-strip">
+  <div class="container">
+    <p class="label-mono" style="text-align: center;">TRUSTED BY LEARNERS FROM TOP COMPANIES</p>
+    <div class="trust-logos-viewport">
+      <div class="trust-logos-track" id="trust-track">
+        <span class="trust-logo">Google</span>
+        <span class="trust-logo">Microsoft</span>
+        <span class="trust-logo">Amazon</span>
+        <span class="trust-logo">Meta</span>
+        <span class="trust-logo">Spotify</span>
+        <span class="trust-logo">Netflix</span>
+        <span class="trust-logo">Adobe</span>
+        <span class="trust-logo">Airbnb</span>
+        <span class="trust-logo">Uber</span>
+        <span class="trust-logo">TCS</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Feature grid -->
+<div class="container" style="padding-top: var(--space-6); padding-bottom: var(--space-6);">
+  <div class="feature-grid">
+    <div class="feature-item">
+      <div class="feature-icon">🗺️</div>
+      <h3 style="font-size: 1.05rem;">Personalised roadmaps</h3>
+      <p style="margin-top: 4px;">A plan built around your goal, level, and time each week.</p>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">💻</div>
+      <h3 style="font-size: 1.05rem;">Learn in-demand skills</h3>
+      <p style="margin-top: 4px;">Structured lessons that build toward real, shippable work.</p>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">📈</div>
+      <h3 style="font-size: 1.05rem;">Track your progress</h3>
+      <p style="margin-top: 4px;">See exactly how far you've come and what's next, always.</p>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">🧭</div>
+      <h3 style="font-size: 1.05rem;">AI mentor on demand</h3>
+      <p style="margin-top: 4px;">Ask what to focus on and get a specific, honest answer.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Career exploration -->
+<div class="container" id="careers" style="padding-bottom: var(--space-6);">
+  <div class="row" style="justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-2);">
+    <div>
+      <h2>Explore career roadmaps.</h2>
+      <p style="margin-top: var(--space-2);">Choose a path and start your journey today.</p>
+    </div>
+  </div>
+
+  <div class="career-grid">
+    {% for career in careers %}
+    <a href="{{ url_for('auth.signup', career=career.name) }}" class="card career-card stack gap-2">
+      <span class="label-mono">{{ career.icon }}</span>
+      <h3>{{ career.name }}</h3>
+      <p>{{ career.description }}</p>
+      <div class="row gap-2" style="flex-wrap: wrap; margin-top: var(--space-2);">
+        {% for skill in career.core_skills %}
+          <span class="skill-tag">{{ skill }}</span>
+        {% endfor %}
+      </div>
+      <span class="career-card-arrow">Explore path →</span>
+    </a>
+    {% else %}
+      <p>No careers seeded yet — run <code>python seed.py</code> first.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Final CTA -->
+<div class="container final-cta">
+  <div class="card card-glow-purple final-cta-card">
+    <span class="eyebrow">READY WHEN YOU ARE</span>
+    <h2 style="margin-top: var(--space-3);">One clear next step changes everything.</h2>
+    <p style="margin-top: var(--space-2); max-width: 480px; margin-left: auto; margin-right: auto;">
+      Stop guessing what to learn next. Get a roadmap built around your goal, your level,
+      and the time you actually have each week — with projects that prove you can do the work.
+    </p>
+
+    <div class="final-cta-points">
+      <span>✓ Free to start</span>
+      <span>✓ No credit card required</span>
+      <span>✓ Personalised in under 2 minutes</span>
+    </div>
+
+    <a href="{{ url_for('auth.signup') }}" class="btn btn-primary" style="margin-top: var(--space-4);">Start forging for free</a>
+    <p class="label-mono" style="margin-top: var(--space-3);">JOINED BY 2,400+ BUILDERS THIS MONTH</p>
+  </div>
+</div>
+
+
+<!--footer-->
+<footer class="footer">
+  <div class="container">
+    <div class="row" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2);">
+      <span class="nav-logo">◆ PathForge</span>
+      <p>&copy; 2026 <span>ChemistryLab</span> — All rights reserved. Created by Josh Raymond.</p>
+      <ul class="nav-links">
+        <li><a href="{{ url_for('main.privacy') }}">Privacy</a></li>
+        <li><a href="{{ url_for('main.terms') }}">Terms</a></li>
+        <li><a href="{{ url_for('main.contact') }}">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+{% endblock %}
+
+{% block extra_head %}
+<!-- Landing-page-only styles — kept here instead of base.html since only this page needs them -->
+<style>
+  .hero-split {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: var(--space-6);
+    align-items: center;
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-6);
+  }
+
+  .hero-search {
+    max-width: 440px;
+    margin-top: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 8px;
+  }
+
+  .hero-search input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 10px 14px;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+  }
+
+  .hero-search input:focus {
+    outline: none;
+  }
+
+  .hero-preview {
+    max-width: 420px;
+  }
+
+  .hero-phase-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-phase-row:last-child {
+    border-bottom: none;
+  }
+
+  .status-pill {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .status-complete { background: rgba(46, 139, 61, 0.1); color: var(--lime); border: 1px solid rgba(46, 139, 61, 0.3); }
+  .status-active { background: rgba(112, 151, 255, 0.1); color: var(--blue); border: 1px solid rgba(112, 151, 255, 0.3); }
+  .status-locked { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+
+  .trust-strip {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: var(--space-4) 0;
+    background: var(--surface);
+  }
+
+  .trust-logos-viewport {
+    overflow: hidden;
+    max-width: 960px;
+    margin: var(--space-3) auto 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  }
+
+  .trust-logos-track {
+    display: flex;
+    width: max-content;
+    transition: transform 0.6s ease;
+  }
+
+  .trust-logo {
+    flex: 0 0 auto;
+    width: 160px;
+    text-align: center;
+    font-weight: 700;
+    color: var(--text-muted);
+    opacity: 0.7;
+    font-size: 1rem;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-4);
+  }
+
+  .feature-item {
+    padding: var(--space-3);
+  }
+
+  .feature-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    margin-bottom: var(--space-2);
+  }
+
+  .career-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .career-card {
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .career-card:hover {
+    border-color: var(--blue);
+    transform: translateY(-2px);
+  }
+
+  .career-card-arrow {
+    color: var(--blue);
+    font-size: 0.9rem;
+    margin-top: var(--space-2);
+  }
+
+  .final-cta {
+    padding-bottom: var(--space-6);
+  }
+
+  .final-cta-card {
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .final-cta-points {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  footer.footer {
+    border-top: 1px solid var(--border);
+    padding: var(--space-4) 0;
+    background: var(--surface);
+  }
+
+  @media (max-width: 860px) {
+    .hero-split {
+      grid-template-columns: 1fr;
+    }
+    .hero-preview {
+      max-width: 100%;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Landing-page-only JS: auto-advancing logo carousel -->
+<script>
+  (function () {
+    var track = document.getElementById('trust-track');
+    if (!track) return;
+
+    var visibleCount = 6;
+    var originalItems = Array.prototype.slice.call(track.children);
+    var originalCount = originalItems.length;
+
+    // Clone the first `visibleCount` items and append them, so when the track
+    // scrolls past the real logos it's already showing the "next" set —
+    // that's what makes the loop-back invisible.
+    for (var i = 0; i < visibleCount; i++) {
+      track.appendChild(originalItems[i].cloneNode(true));
+    }
+
+    var itemWidth = originalItems[0].getBoundingClientRect().width;
+    var step = 0;
+
+    setInterval(function () {
+      step++;
+      track.style.transition = 'transform 0.6s ease';
+      track.style.transform = 'translateX(-' + (step * itemWidth) + 'px)';
+
+      if (step === originalCount) {
+        // Snap back to the start with no visible jump: the moment the
+        // transition finishes, we're already looking at a clone of item 0,
+        // so cutting to the real item 0 at the same position is seamless.
+        setTimeout(function () {
+          track.style.transition = 'none';
+          track.style.transform = 'translateX(0)';
+          step = 0;
+        }, 620);
+      }
+    }, 3000);
+  })();
+</script>
+{% endblock %}

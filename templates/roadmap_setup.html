@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Set up your roadmap — PathForge{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 640px; padding-top: var(--space-6); padding-bottom: var(--space-6);">
+  <span class="eyebrow">PERSONALISE YOUR PATH</span>
+  <h1 style="margin-top: var(--space-2);">Let's build your roadmap, {{ current_user.name }}.</h1>
+  <p style="margin-top: var(--space-2);">A few questions, then PathForge builds a plan around your goal and your time.</p>
+
+  <form method="POST" class="card stack gap-4" style="margin-top: var(--space-5);">
+    <div class="field">
+      <label>Career direction</label>
+      <input type="text" id="career-search" placeholder="Search for your career…" autocomplete="off"
+        style="background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; color: var(--text); font-family: var(--font-display); font-size: 0.95rem; margin-bottom: var(--space-2);">
+      <div class="option-grid" id="career-grid">
+        {% for career in careers %}
+        <label class="option-tile" data-career-name="{{ career.name | lower }}">
+          <input type="radio" name="career_path" value="{{ career.slug }}"
+            {% if career.slug == preselected_slug %}checked{% endif %} required>
+          <span class="option-tile-name">{{ career.name }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <p id="career-no-results" class="label-mono" style="display: none; margin-top: var(--space-2);">
+        No career matches that search yet — we're adding more career paths over time.
+      </p>
+    </div>
+
+    <div class="field">
+      <label>Main career goal</label>
+      <div class="option-list">
+        {% for goal in goals %}
+        <label class="option-row">
+          <input type="radio" name="goal" value="{{ goal }}" {% if goal == selected_goal %}checked{% endif %} required>
+          <span>{{ goal }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Current experience level</label>
+      <div class="option-list">
+        {% for level in experience_levels %}
+        <label class="option-row">
+          <input type="radio" name="experience_level" value="{{ level }}" {% if level == selected_experience %}checked{% endif %} required>
+          <span>{{ level }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Weekly learning time</label>
+      <div class="option-list">
+        {% for hours in weekly_hours_options %}
+        <label class="option-row">
+          <input type="radio" name="weekly_hours" value="{{ hours }}" {% if hours == selected_hours %}checked{% endif %} required>
+          <span>{{ hours }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Create my roadmap</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<!-- Roadmap-setup-only styles: radio-as-tile pattern only used on this page -->
+<style>
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--space-2);
+  }
+
+  .option-tile {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .option-tile:has(input:checked) {
+    border-color: var(--blue);
+    background: rgba(112, 151, 255, 0.08);
+  }
+
+  .option-tile input {
+    accent-color: var(--blue);
+  }
+
+  .option-tile-name {
+    font-size: 0.9rem;
+  }
+
+  .option-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .option-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .option-row:has(input:checked) {
+    border-color: var(--blue);
+    background: rgba(112, 151, 255, 0.08);
+  }
+
+  .option-row input {
+    accent-color: var(--blue);
+  }
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Roadmap-setup-only JS: live filters career tiles as the person types -->
+<script>
+  var searchInput = document.getElementById('career-search');
+  var tiles = document.querySelectorAll('#career-grid .option-tile');
+  var noResults = document.getElementById('career-no-results');
+
+  searchInput.addEventListener('input', function () {
+    var query = searchInput.value.trim().toLowerCase();
+    var visibleCount = 0;
+
+    tiles.forEach(function (tile) {
+      var matches = tile.dataset.careerName.includes(query);
+      tile.style.display = matches ? '' : 'none';
+      if (matches) visibleCount++;
+    });
+
+    noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+  });
+</script>
+{% endblock %}

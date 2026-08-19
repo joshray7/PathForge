@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="padding-top: var(--space-5);">
+  <div class="card" style="max-width: 560px;">
+    <span class="label-mono">PROTECTED ROUTE</span>
+    <h2 style="margin-top: var(--space-2);">{{ heading }}</h2>
+    <p style="margin-top: var(--space-2);">{{ note }}</p>
+    <div style="margin-top: var(--space-4);">
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary">Log out</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

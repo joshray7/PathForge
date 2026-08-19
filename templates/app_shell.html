@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <span class="nav-logo" style="padding: 0 12px;">PathForge</span>
+    <ul class="sidebar-nav">
+      <li><a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if active_nav == 'overview' else '' }}">Overview</a></li>
+      <li><a href="{{ url_for('main.roadmap') }}" class="{{ 'active' if active_nav == 'roadmap' else '' }}">My roadmap</a></li>
+      <li><a href="{{ url_for('main.projects') }}" class="{{ 'active' if active_nav == 'projects' else '' }}">Projects</a></li>
+      <li><a href="{{ url_for('main.mentor') }}" class="{{ 'active' if active_nav == 'mentor' else '' }}">AI mentor</a></li>
+      <li><a href="#">Community <span class="soon">Soon</span></a></li>
+      <li><a href="{{ url_for('main.profile') }}" class="{{ 'active' if active_nav == 'profile' else '' }}">Profile</a></li>
+      <li><a href="{{ url_for('auth.logout') }}">Log out</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    {% block app_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
