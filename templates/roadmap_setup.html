@@ -8,6 +8,7 @@
   <p style="margin-top: var(--space-2);">A few questions, then PathForge builds a plan around your goal and your time.</p>
 
   <form method="POST" class="card stack gap-4" style="margin-top: var(--space-5);">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="field">
       <label>Career direction</label>
       <input type="text" id="career-search" placeholder="Search for your career…" autocomplete="off"
@@ -22,7 +23,10 @@
         {% endfor %}
       </div>
       <p id="career-no-results" class="label-mono" style="display: none; margin-top: var(--space-2);">
-        No career matches that search yet — we're adding more career paths over time.
+        No career matches that search yet.
+      </p>
+      <p id="career-coming-soon" class="label-mono" style="display: none; margin-top: var(--space-2);">
+        <span id="career-coming-soon-name"></span> isn't available yet — awaiting more updates. Check back soon!
       </p>
     </div>
 
@@ -132,23 +136,55 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- Roadmap-setup-only JS: live filters career tiles as the person types -->
+<!-- Roadmap-setup-only JS: live filters career tiles as the person types.
+     Also checks a 'coming soon' pool of career names that exist for search
+     purposes but aren't selectable yet — see COMING_SOON_CAREERS in seed.py. -->
 <script>
   var searchInput = document.getElementById('career-search');
   var tiles = document.querySelectorAll('#career-grid .option-tile');
   var noResults = document.getElementById('career-no-results');
+  var comingSoon = document.getElementById('career-coming-soon');
+  var comingSoonName = document.getElementById('career-coming-soon-name');
+  var unavailableCareers = {{ unavailable_names | tojson }};
+
+  // Word-start matching: true if the query matches the beginning of the
+  // whole name OR the beginning of any individual word in it. This is what
+  // makes "data" match "Data Analyst" but stops "ai" from matching
+  // "Blockchain Developer" — .includes() would match both, since "ai" sits
+  // inside "blockchAIn" as plain substring.
+  function matchesQuery(name, query) {
+    if (!query) return true;
+    var lowerName = name.toLowerCase();
+    if (lowerName.indexOf(query) === 0) return true;
+    return lowerName.split(/\s+/).some(function (word) {
+      return word.indexOf(query) === 0;
+    });
+  }
 
   searchInput.addEventListener('input', function () {
     var query = searchInput.value.trim().toLowerCase();
     var visibleCount = 0;
 
     tiles.forEach(function (tile) {
-      var matches = tile.dataset.careerName.includes(query);
+      var matches = matchesQuery(tile.dataset.careerName, query);
       tile.style.display = matches ? '' : 'none';
       if (matches) visibleCount++;
     });
 
-    noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    noResults.style.display = 'none';
+    comingSoon.style.display = 'none';
+
+    if (visibleCount === 0) {
+      var match = unavailableCareers.find(function (name) {
+        return matchesQuery(name, query);
+      });
+      if (match) {
+        comingSoonName.textContent = match;
+        comingSoon.style.display = 'block';
+      } else {
+        noResults.style.display = 'block';
+      }
+    }
   });
 </script>
 {% endblock %}

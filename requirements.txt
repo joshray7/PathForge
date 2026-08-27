@@ -7,3 +7,7 @@ Werkzeug
 requirements-parser
 requests
 gunicorn
+Flask-WTF
+Flask-Bcrypt
+Flask-Migrate
+Flask-Limiter

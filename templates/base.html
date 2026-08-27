@@ -4,16 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}PathForge — Build a career you can see.{% endblock %}</title>
-  <script>
-    // Runs before CSS/paint so there's no flash of the wrong theme on load.
-    // Dark is the default — light only applies if the person explicitly chose it before.
-    (function () {
-      var saved = localStorage.getItem('pathforge-theme');
-      if (saved === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    })();
-  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
@@ -475,66 +465,6 @@ p {
   }
 }
 
-/* ============================================================
-   Light theme — same variable names, different values.
-   Applied via [data-theme="light"] on <html>. Dark is the default;
-   every page already styles itself off these variables, so this
-   block alone is what makes light mode work everywhere at once.
-   ============================================================ */
-
-html[data-theme="light"] {
-  --bg: #FAFAFC;
-  --surface: #FFFFFF;
-  --surface-2: #F2F3F7;
-  --border: #E4E4EC;
-  --text: #14151F;
-  --text-muted: #666B7D;
-  --blue: #6C5CE7;
-  --purple: #9B7CFF;
-  --lime: #2E8B3D;
-
-  --glow-blue: 0 0 32px rgba(108, 92, 231, 0.12);
-  --glow-purple: 0 0 32px rgba(155, 124, 255, 0.12);
-}
-
-html[data-theme="light"] .navbar {
-  background: rgba(255, 255, 255, 0.85);
-}
-
-html[data-theme="light"] .streak-badge {
-  background: rgba(46, 139, 61, 0.08);
-  border-color: rgba(46, 139, 61, 0.25);
-}
-
-html[data-theme="light"] .card {
-  box-shadow: 0 1px 3px rgba(20, 21, 31, 0.04);
-}
-
-/* ---------- Theme toggle ---------- */
-
-.theme-toggle {
-  position: fixed;
-  top: var(--space-3);
-  right: var(--space-3);
-  z-index: 100;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-  transition: border-color 0.15s ease;
-}
-
-.theme-toggle:hover {
-  border-color: var(--blue);
-}
-
   </style>
   {% block extra_head %}{% endblock %}
 </head>
@@ -549,33 +479,7 @@ html[data-theme="light"] .card {
     {% endif %}
   {% endwith %}
 
-  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark theme">🌙</button>
-
   {% block content %}{% endblock %}
-
-  <script>
-    (function () {
-      var toggle = document.getElementById('theme-toggle');
-      var html = document.documentElement;
-
-      function updateIcon() {
-        toggle.textContent = html.getAttribute('data-theme') === 'light' ? '☀️' : '🌙';
-      }
-      updateIcon();
-
-      toggle.addEventListener('click', function () {
-        var isLight = html.getAttribute('data-theme') === 'light';
-        if (isLight) {
-          html.removeAttribute('data-theme');
-          localStorage.setItem('pathforge-theme', 'dark');
-        } else {
-          html.setAttribute('data-theme', 'light');
-          localStorage.setItem('pathforge-theme', 'light');
-        }
-        updateIcon();
-      });
-    })();
-  </script>
 
   {% block extra_scripts %}{% endblock %}
 </body>

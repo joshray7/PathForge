@@ -7,7 +7,7 @@
 <p style="margin-top: var(--space-2);">Your mentor knows your roadmap, progress, and goal — no vague advice.</p>
 
 <div class="mentor-chat">
-  <div class="mentor-messages">
+  <div class="mentor-messages" id="mentor-messages">
     {% for message in conversation.messages %}
       {% if message.role == 'user' %}
         <div class="mentor-bubble mentor-bubble-user">{{ message.content }}</div>
@@ -15,7 +15,7 @@
         <div class="mentor-bubble mentor-bubble-mentor">{{ message.content }}</div>
       {% endif %}
     {% else %}
-      <div class="mentor-empty">
+      <div class="mentor-empty" id="mentor-empty">
         <p>Ask anything about your roadmap, or tap a prompt below to get started.</p>
       </div>
     {% endfor %}
@@ -27,9 +27,10 @@
     {% endfor %}
   </div>
 
-  <form method="POST" class="mentor-input-row">
+  <form method="POST" class="mentor-input-row" id="mentor-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="text" name="message" id="mentor-input" placeholder="Ask your mentor…" autocomplete="off" required>
-    <button type="submit" class="btn btn-primary">Send</button>
+    <button type="submit" class="btn btn-primary" id="mentor-send-btn">Send</button>
   </form>
 </div>
 {% endblock %}
@@ -122,25 +123,113 @@
     outline: none;
     border-color: var(--blue);
   }
+
+  .mentor-typing {
+    align-self: flex-start;
+    display: flex;
+    gap: 4px;
+    padding: 14px 16px;
+  }
+
+  .mentor-typing span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    animation: mentor-typing-bounce 1.2s infinite ease-in-out;
+  }
+
+  .mentor-typing span:nth-child(2) { animation-delay: 0.15s; }
+  .mentor-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes mentor-typing-bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
 </style>
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- Mentor-page-only JS: prompt chips fill the input instead of submitting immediately,
-     so the person can still edit before sending. -->
+<!-- Mentor-page-only JS.
+     1) Prompt chips fill the input instead of submitting immediately.
+     2) Form submit is intercepted with fetch() instead of a real page
+        navigation — see the route in main.py, which returns JSON when it
+        sees the X-Requested-With header this fetch() call sends, instead
+        of its normal redirect. -->
 <script>
+  var form = document.getElementById('mentor-form');
+  var input = document.getElementById('mentor-input');
+  var sendBtn = document.getElementById('mentor-send-btn');
+  var messagesEl = document.getElementById('mentor-messages');
+
   document.querySelectorAll('.chip').forEach(function (chip) {
     chip.addEventListener('click', function () {
-      var input = document.getElementById('mentor-input');
       input.value = chip.dataset.prompt;
       input.focus();
     });
   });
 
-  // Auto-scroll to the latest message on load
-  var messages = document.querySelector('.mentor-messages');
-  if (messages) {
-    messages.scrollTop = messages.scrollHeight;
+  function scrollToBottom() {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
   }
+
+  function appendBubble(role, text) {
+    var emptyState = document.getElementById('mentor-empty');
+    if (emptyState) emptyState.remove();
+
+    var bubble = document.createElement('div');
+    bubble.className = 'mentor-bubble ' + (role === 'user' ? 'mentor-bubble-user' : 'mentor-bubble-mentor');
+    bubble.textContent = text;
+    messagesEl.appendChild(bubble);
+    scrollToBottom();
+    return bubble;
+  }
+
+  function showTypingIndicator() {
+    var indicator = document.createElement('div');
+    indicator.className = 'mentor-typing';
+    indicator.id = 'mentor-typing-indicator';
+    indicator.innerHTML = '<span></span><span></span><span></span>';
+    messagesEl.appendChild(indicator);
+    scrollToBottom();
+    return indicator;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var message = input.value.trim();
+    if (!message) return;
+
+    appendBubble('user', message);
+    input.value = '';
+    input.disabled = true;
+    sendBtn.disabled = true;
+
+    var typingIndicator = showTypingIndicator();
+    var formData = new FormData(form);
+
+    fetch(window.location.pathname, {
+      method: 'POST',
+      body: formData,
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    })
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        typingIndicator.remove();
+        appendBubble('mentor', data.reply);
+      })
+      .catch(function () {
+        typingIndicator.remove();
+        appendBubble('mentor', "Couldn't reach the mentor just now — check your connection and try again.");
+      })
+      .finally(function () {
+        input.disabled = false;
+        sendBtn.disabled = false;
+        input.focus();
+      });
+  });
+
+  scrollToBottom();
 </script>
 {% endblock %}

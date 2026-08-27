@@ -2,7 +2,7 @@ import os
 from flask import Flask
 
 from config import config_by_name
-from extensions import db, login_manager
+from extensions import db, login_manager, csrf, migrate, limiter
 
 
 def create_app(env=None):
@@ -12,6 +12,8 @@ def create_app(env=None):
 
     db.init_app(app)
     login_manager.init_app(app)
+    csrf.init_app(app)
+    limiter.init_app(app)
 
     if env == "production":
         if app.config["SECRET_KEY"] == "dev-only-change-me":
@@ -19,8 +21,11 @@ def create_app(env=None):
         if app.config["SQLALCHEMY_DATABASE_URI"].startswith("sqlite"):
             raise RuntimeError("DATABASE_URL is not set — production needs a real Postgres connection string.")
 
-    # Models must be imported after db.init_app so they register on the metadata
+    # Models must be imported after db.init_app so they register on the metadata,
+    # and BEFORE migrate.init_app so Flask-Migrate can see them for autogenerate.
     from models import user, career, roadmap, progress, project, mentor  # noqa: F401
+
+    migrate.init_app(app, db)
 
     @login_manager.user_loader
     def load_user(user_id):
@@ -33,11 +38,17 @@ def create_app(env=None):
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
 
-    from flask import render_template
+    from flask import render_template, request, jsonify
 
     @app.errorhandler(404)
     def not_found(e):
         return render_template("errors/404.html"), 404
+
+    @app.errorhandler(429)
+    def rate_limited(e):
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return jsonify({"reply": "You're sending messages a bit fast — wait a minute and try again."}), 429
+        return render_template("errors/429.html"), 429
 
     @app.errorhandler(500)
     def server_error(e):
@@ -48,7 +59,4 @@ def create_app(env=None):
 
 
 if __name__ == "__main__":
-    app = create_app()
-    with app.app_context():
-        db.create_all()
-    app.run(debug=True)
+    create_app().run(debug=True)

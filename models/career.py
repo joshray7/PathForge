@@ -10,6 +10,7 @@ class CareerPath(db.Model):
     description = db.Column(db.String(280), nullable=False)       # one-sentence card description
     icon = db.Column(db.String(60), default="code")               # icon key used by the frontend
     core_skills = db.Column(db.JSON, default=list)                # ["Python", "Git", "APIs"]
+    is_available = db.Column(db.Boolean, default=True, nullable=False)  # False = searchable but not selectable yet
 
     modules = db.relationship("Module", backref="career_path", lazy=True, cascade="all, delete-orphan", order_by="Module.number")
     projects = db.relationship("Project", backref="career_path", lazy=True, cascade="all, delete-orphan")
@@ -46,6 +47,7 @@ class Lesson(db.Model):
     title = db.Column(db.String(160), nullable=False)
     description = db.Column(db.String(280), nullable=False)
     estimated_minutes = db.Column(db.Integer, default=30)
+    resources = db.Column(db.JSON, default=list)  # [{"title": ..., "url": ..., "type": "doc"|"video"|"article"}]
 
     progress_records = db.relationship("UserLessonProgress", backref="lesson", lazy=True, cascade="all, delete-orphan")
 

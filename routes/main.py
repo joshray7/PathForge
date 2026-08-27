@@ -1,10 +1,10 @@
 from datetime import date
 
-from dotenv import main
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort, jsonify
 from flask_login import login_required, current_user
 
-from extensions import db
+from extensions import db, limiter
+from flask_limiter.util import get_remote_address
 from models.career import CareerPath, Module, Lesson
 from models.roadmap import Roadmap
 from models.progress import UserLessonProgress, UserProjectProgress
@@ -33,14 +33,15 @@ WEEKLY_HOURS = ["3-5 hours", "6-10 hours", "11-15 hours", "15+ hours"]
 
 @main_bp.route("/")
 def home():
-    careers = CareerPath.query.all()
+    careers = CareerPath.query.filter_by(is_available=True).all()
     return render_template("landing.html", careers=careers)
 
 
 @main_bp.route("/get-started", methods=["GET", "POST"])
 @login_required
 def roadmap_setup():
-    careers = CareerPath.query.all()
+    careers = CareerPath.query.filter_by(is_available=True).all()
+    unavailable_names = [c.name for c in CareerPath.query.filter_by(is_available=False).all()]
 
     # Pre-select whatever career the user picked on the landing page / signup, if any
     preselected_slug = None
@@ -70,7 +71,7 @@ def roadmap_setup():
         if error:
             flash(error, "error")
             return render_template(
-                "roadmap_setup.html", careers=careers, preselected_slug=career_slug,
+                "roadmap_setup.html", careers=careers, preselected_slug=career_slug, unavailable_names=unavailable_names,
                 goals=CAREER_GOALS, experience_levels=EXPERIENCE_LEVELS, weekly_hours_options=WEEKLY_HOURS,
                 selected_goal=goal, selected_experience=experience_level, selected_hours=weekly_hours,
             )
@@ -89,7 +90,7 @@ def roadmap_setup():
         return redirect(url_for("main.dashboard"))
 
     return render_template(
-        "roadmap_setup.html", careers=careers, preselected_slug=preselected_slug,
+        "roadmap_setup.html", careers=careers, preselected_slug=preselected_slug, unavailable_names=unavailable_names,
         goals=CAREER_GOALS, experience_levels=EXPERIENCE_LEVELS, weekly_hours_options=WEEKLY_HOURS,
     )
 
@@ -273,8 +274,15 @@ MENTOR_PROMPT_CHIPS = [
 ]
 
 
+def mentor_rate_limit_key():
+    """Key by logged-in user, not IP — the goal is stopping one account
+    from running up Gemini costs, not throttling a whole shared network."""
+    return f"user:{current_user.id}" if current_user.is_authenticated else get_remote_address()
+
+
 @main_bp.route("/mentor", methods=["GET", "POST"])
 @login_required
+@limiter.limit("30 per hour", key_func=mentor_rate_limit_key, methods=["POST"])
 def mentor():
     rm = _require_active_roadmap()
     if rm is None:
@@ -292,6 +300,9 @@ def mentor():
 
     if request.method == "POST":
         user_message = request.form.get("message", "").strip()
+        is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        reply_text = None
+
         if user_message:
             history_before = list(conversation.messages)  # snapshot before adding this turn
 
@@ -307,6 +318,8 @@ def mentor():
             ))
             db.session.commit()
 
+        if is_ajax:
+            return jsonify({"reply": reply_text})
         return redirect(url_for("main.mentor"))
 
     return render_template(
@@ -350,45 +363,38 @@ def profile():
         completed_projects=completed_projects,
     )
 
-@main_bp.route("/roadmap/lesson/<int:lesson_id>/mark-incomplete", methods=["POST"])
+@main_bp.route("/profile/delete", methods=["POST"])
 @login_required
-def lesson_mark_incomplete(lesson_id):
-    lesson = Lesson.query.get_or_404(lesson_id)
-    module = lesson.module
-    rm = _require_active_roadmap()
-    if rm is None:
-        return redirect(url_for("main.roadmap_setup"))
-    if module.career_path_id != rm.career_path_id:
-        abort(404)
+def delete_account():
+    """Delete the current user's account and all associated data."""
+    user = current_user
 
-    progress = UserLessonProgress.query.filter_by(user_id=current_user.id, lesson_id=lesson.id).first()
-    if progress and progress.completed:
-        progress.completed = False
-        db.session.commit()
-        flash(f'"{lesson.title}" marked incomplete.', "info")
-    return redirect(url_for("main.module_detail", module_id=module.id))
+    # Delete related data first due to foreign key constraints
+    UserLessonProgress.query.filter_by(user_id=user.id).delete()
+    UserProjectProgress.query.filter_by(user_id=user.id).delete()
+    MentorMessage.query.filter(MentorMessage.conversation.has(user_id=user.id)).delete(synchronize_session=False)
+    MentorConversation.query.filter_by(user_id=user.id).delete()
+    Roadmap.query.filter_by(user_id=user.id).delete()
 
-
-@main_bp.route("/roadmap/lesson/<int:lesson_id>/mark-complete", methods=["POST"])
-@login_required
-def lesson_mark_complete(lesson_id):
-    lesson = Lesson.query.get_or_404(lesson_id)
-    module = lesson.module
-    rm = _require_active_roadmap()
-    if rm is None:
-        return redirect(url_for("main.roadmap_setup"))
-    if module.career_path_id != rm.career_path_id:
-        abort(404)
-
-    progress = UserLessonProgress.query.filter_by(user_id=current_user.id, lesson_id=lesson.id).first()
-    if progress is None:
-        progress = UserLessonProgress(user_id=current_user.id, lesson_id=lesson.id)
-        db.session.add(progress)
-    progress.completed = True
+    # Finally, delete the user
+    db.session.delete(user)
     db.session.commit()
-    flash(f'"{lesson.title}" marked complete.', "info")
-    return redirect(url_for("main.module_detail", module_id=module.id))
 
+    flash("Your account and all associated data have been deleted.", "info")
+    return redirect(url_for("main.home"))
+
+@main_bp.route("/profile/delete-confirmation")
+@login_required
+def delete_account_confirmation():
+    """Render a confirmation page before deleting the account."""
+    return render_template("profile_delete_confirmation.html", active_nav="profile")
+
+@main_bp.route("/profile/delete-cancel", methods=["POST"])
+@login_required 
+def cancel_account_deletion():
+    """Cancel the account deletion process and redirect to the profile page."""
+    flash("Account deletion canceled.", "info")
+    return redirect(url_for("main.profile"))
 
 @main_bp.route("/privacy")
 def privacy():
@@ -398,11 +404,6 @@ def privacy():
 def terms():
     return render_template("terms.html", active_nav="terms")
 
-@main_bp.route("/about")
-def about():
-    return render_template("about.html", active_nav="about")
-
 @main_bp.route("/contact")
 def contact():
     return render_template("contact.html", active_nav="contact")
-

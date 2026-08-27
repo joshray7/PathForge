@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Slow down — PathForge{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card" style="text-align: center;">
+    <span class="eyebrow">429</span>
+    <h1 style="margin-top: var(--space-2);">Too many attempts.</h1>
+    <p style="margin-top: var(--space-2);">You've hit a rate limit — wait a bit before trying again.</p>
+    <a href="{{ url_for('main.home') }}" class="btn btn-primary" style="margin-top: var(--space-4);">Back to PathForge</a>
+  </div>
+</div>
+{% endblock %}

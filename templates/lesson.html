@@ -9,22 +9,70 @@
   <h2 style="margin-top: 6px;">{{ lesson.title }}</h2>
   <p style="margin-top: var(--space-2);">{{ lesson.description }}</p>
 
-  <div class="card" style="margin-top: var(--space-4); background: var(--surface-2);">
-    <span class="label-mono">LESSON CONTENT</span>
-    <p style="margin-top: var(--space-2);">
-      Full lesson content (video, reading, code walkthrough) is a later build-out.
-      For now this page tracks completion so your roadmap progress stays accurate.
-    </p>
-  </div>
+  {% if lesson.resources %}
+    <div class="stack gap-2" style="margin-top: var(--space-4);">
+      <span class="label-mono">LESSON RESOURCES</span>
+      {% for resource in lesson.resources %}
+      <a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer" class="card resource-card">
+        <span class="resource-type-badge">{{ resource.type | upper }}</span>
+        <span>{{ resource.title }}</span>
+        <span class="resource-arrow">↗</span>
+      </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card" style="margin-top: var(--space-4); background: var(--surface-2);">
+      <span class="label-mono">LESSON CONTENT</span>
+      <p style="margin-top: var(--space-2);">
+        Resources for this lesson are coming soon.
+        For now this page tracks completion so your roadmap progress stays accurate.
+      </p>
+    </div>
+  {% endif %}
 
   <div style="margin-top: var(--space-4);">
     {% if completed %}
       <span class="btn btn-secondary" style="opacity: 0.7;">✓ Completed</span>
     {% else %}
       <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="btn btn-primary">Mark lesson complete</button>
       </form>
     {% endif %}
   </div>
 </div>
+{% endblock %}
+
+{% block extra_head %}
+<!-- Lesson-page-only styles: resource link cards aren't used anywhere else -->
+<style>
+  .resource-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 12px var(--space-3);
+    transition: border-color 0.15s ease;
+  }
+
+  .resource-card:hover {
+    border-color: var(--blue);
+  }
+
+  .resource-type-badge {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .resource-arrow {
+    margin-left: auto;
+    color: var(--text-muted);
+  }
+</style>
 {% endblock %}

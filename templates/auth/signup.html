@@ -15,6 +15,7 @@
     </div>
 
     <form method="POST" class="card stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       {% if selected_career %}
         <input type="hidden" name="career" value="{{ selected_career }}">
       {% endif %}

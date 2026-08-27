@@ -25,10 +25,12 @@
         <span class="btn btn-secondary" style="opacity: 0.7;">✓ Shipped</span>
       {% elif entry.status == 'in_progress' %}
         <form method="POST" action="{{ url_for('main.project_complete', project_id=project.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="btn btn-primary">Mark shipped</button>
         </form>
       {% else %}
         <form method="POST" action="{{ url_for('main.project_start', project_id=project.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="btn btn-secondary">Start project</button>
         </form>
       {% endif %}
