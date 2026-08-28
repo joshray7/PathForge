@@ -1,10 +1,7 @@
 from datetime import datetime, timezone, date, timedelta
-
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
-
 from extensions import db
-
 
 class User(UserMixin, db.Model):
     __tablename__ = "users"
@@ -17,6 +14,7 @@ class User(UserMixin, db.Model):
 
     streak_count = db.Column(db.Integer, default=0)
     last_active_date = db.Column(db.Date, nullable=True)
+    email_verified = db.Column(db.Boolean, nullable=False, default=False)
 
     # Relationships
     roadmaps = db.relationship("Roadmap", backref="user", lazy=True, cascade="all, delete-orphan")

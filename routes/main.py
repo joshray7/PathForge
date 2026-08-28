@@ -14,6 +14,15 @@ from services.mentor_service import get_mentor_reply
 
 main_bp = Blueprint("main", __name__)
 
+
+@main_bp.before_request
+def require_email_verification():
+    if request.endpoint == "main.home":
+        return
+    if current_user.is_authenticated and not current_user.email_verified:
+        flash("Please verify your email before continuing.", "info")
+        return redirect(url_for("auth.verify_notice"))
+
 CAREER_GOALS = [
     "Land my first developer role",
     "Build a strong portfolio",

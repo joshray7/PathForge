@@ -1,10 +1,8 @@
-from tests.conftest import csrf_token
+from tests.conftest import csrf_token, signup_and_verify
 
 
 def _signup_and_create_roadmap(client, email="josh@test.com"):
-    r = client.get("/signup")
-    t = csrf_token(r.data)
-    client.post("/signup", data={"name": "Josh", "email": email, "password": "testpass123", "csrf_token": t})
+    signup_and_verify(client, email=email)
 
     r = client.get("/get-started")
     t = csrf_token(r.data)
@@ -15,9 +13,7 @@ def _signup_and_create_roadmap(client, email="josh@test.com"):
 
 
 def test_dashboard_redirects_to_setup_without_a_roadmap(client):
-    r = client.get("/signup")
-    t = csrf_token(r.data)
-    client.post("/signup", data={"name": "Josh", "email": "josh@test.com", "password": "testpass123", "csrf_token": t})
+    signup_and_verify(client)
 
     r = client.get("/dashboard", follow_redirects=False)
     assert r.status_code == 302

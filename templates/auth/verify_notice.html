@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Verify your email — PathForge{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card" style="text-align: center;">
+    <span class="eyebrow">ONE LAST STEP</span>
+    <h1 style="margin-top: var(--space-2);">Check your email.</h1>
+    <p style="margin-top: var(--space-2);">
+      We've sent a verification link to <strong>{{ current_user.email }}</strong>.
+      Click it to unlock your roadmap.
+    </p>
+    <p style="margin-top: var(--space-2); color: var(--text-muted); font-size: 0.85rem;">
+      Didn't get it? Check your spam folder, or resend it below.
+    </p>
+
+    <form method="POST" action="{{ url_for('auth.resend_verification') }}" style="margin-top: var(--space-4);">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-secondary">Resend verification email</button>
+    </form>
+
+    <div class="auth-footer">
+      <a href="{{ url_for('auth.logout') }}">Log out</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,9 +1,7 @@
 import os
 from flask import Flask
-
 from config import config_by_name
-from extensions import db, login_manager, csrf, migrate, limiter
-
+from extensions import db, login_manager, csrf, migrate, limiter, mail
 
 def create_app(env=None):
     env = env or os.environ.get("FLASK_ENV", "development")
@@ -14,6 +12,7 @@ def create_app(env=None):
     login_manager.init_app(app)
     csrf.init_app(app)
     limiter.init_app(app)
+    mail.init_app(app)
 
     if env == "production":
         if app.config["SECRET_KEY"] == "dev-only-change-me":
@@ -56,7 +55,6 @@ def create_app(env=None):
         return render_template("errors/500.html"), 500
 
     return app
-
 
 if __name__ == "__main__":
     create_app().run(debug=True)

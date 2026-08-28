@@ -11,3 +11,17 @@ Flask-WTF
 Flask-Bcrypt
 Flask-Migrate
 Flask-Limiter
+dnspython
+Flask-Mail
+
+
+
+
+
+
+
+
+
+
+
+

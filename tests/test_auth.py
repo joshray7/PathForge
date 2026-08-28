@@ -6,11 +6,33 @@ def test_signup_creates_account_and_redirects(client):
     t = csrf_token(r.data)
 
     r = client.post("/signup", data={
-        "name": "Josh", "email": "josh@test.com", "password": "testpass123", "csrf_token": t,
+        "name": "Josh", "email": "josh@test.com", "password": "testpass123", "confirm_password": "testpass123", "csrf_token": t,
     }, follow_redirects=False)
 
     assert r.status_code == 302
-    assert r.headers["Location"] == "/get-started"
+    assert r.headers["Location"] == "/verify-notice"
+
+
+def test_signup_with_mismatched_passwords_is_rejected(client):
+    r = client.get("/signup")
+    t = csrf_token(r.data)
+
+    r = client.post("/signup", data={
+        "name": "Josh", "email": "josh@test.com", "password": "testpass123",
+        "confirm_password": "somethingelse", "csrf_token": t,
+    })
+    assert b"Passwords don&#39;t match" in r.data or b"don't match" in r.data
+
+
+def test_signup_with_malformed_email_is_rejected(client):
+    r = client.get("/signup")
+    t = csrf_token(r.data)
+
+    r = client.post("/signup", data={
+        "name": "Josh", "email": "not-an-email", "password": "testpass123",
+        "confirm_password": "testpass123", "csrf_token": t,
+    })
+    assert b"valid email" in r.data
 
 
 def test_signup_without_csrf_token_is_rejected(client):
@@ -34,14 +56,14 @@ def test_duplicate_email_is_rejected(client):
     r = client.get("/signup")
     t = csrf_token(r.data)
     client.post("/signup", data={
-        "name": "Josh", "email": "josh@test.com", "password": "testpass123", "csrf_token": t,
+        "name": "Josh", "email": "josh@test.com", "password": "testpass123", "confirm_password": "testpass123", "csrf_token": t,
     })
     client.get("/logout")
 
     r = client.get("/signup")
     t = csrf_token(r.data)
     r = client.post("/signup", data={
-        "name": "Someone Else", "email": "josh@test.com", "password": "testpass123", "csrf_token": t,
+        "name": "Someone Else", "email": "josh@test.com", "password": "testpass123", "confirm_password": "testpass123", "csrf_token": t,
     })
     assert b"already exists" in r.data
 
@@ -50,7 +72,7 @@ def test_login_with_wrong_password_shows_error(client):
     r = client.get("/signup")
     t = csrf_token(r.data)
     client.post("/signup", data={
-        "name": "Josh", "email": "josh@test.com", "password": "testpass123", "csrf_token": t,
+        "name": "Josh", "email": "josh@test.com", "password": "testpass123", "confirm_password": "testpass123", "csrf_token": t,
     })
     client.get("/logout")
 

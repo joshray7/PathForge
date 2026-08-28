@@ -65,3 +65,29 @@ def csrf_token(html):
     this pulls the one the server just generated out of the page's HTML."""
     match = re.search(rb'name="csrf_token" value="([^"]+)"', html)
     return match.group(1).decode()
+
+
+def signup_and_verify(client, email="josh@test.com", name="Josh"):
+    """Signs up through the real form, then marks the account verified
+    directly in the DB. Most tests care about what happens after
+    verification (dashboard, roadmap, mentor) — the verification mechanism
+    itself (tokens, expiry, resend) gets its own dedicated tests instead of
+    every other test needing to route through a real token.
+
+    No nested app_context here on purpose — the `app` fixture already keeps
+    one active for the whole test, and opening a second one creates a
+    separate session whose commit the already-in-use outer session won't
+    see (its identity map still holds the pre-update User instance)."""
+    r = client.get("/signup")
+    t = csrf_token(r.data)
+    client.post("/signup", data={
+        "name": name, "email": email, "password": "testpass123",
+        "confirm_password": "testpass123", "csrf_token": t,
+    })
+
+    from models.user import User
+    from extensions import db
+
+    user = User.query.filter_by(email=email).first()
+    user.email_verified = True
+    db.session.commit()

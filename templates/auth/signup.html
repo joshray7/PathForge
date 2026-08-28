@@ -32,7 +32,18 @@
 
       <div class="field">
         <label for="password">Password</label>
-        <input type="password" id="password" name="password" required autocomplete="new-password" minlength="8">
+        <div class="password-field">
+          <input type="password" id="password" name="password" required autocomplete="new-password" minlength="8">
+          <button type="button" class="password-toggle" data-password-toggle="password" aria-label="Show password">👁</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="confirm_password">Confirm password</label>
+        <div class="password-field">
+          <input type="password" id="confirm_password" name="confirm_password" required autocomplete="new-password" minlength="8">
+          <button type="button" class="password-toggle" data-password-toggle="confirm_password" aria-label="Show password">👁</button>
+        </div>
       </div>
 
       <button type="submit" class="btn btn-primary btn-block">Create account</button>
@@ -43,4 +54,51 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_head %}
+<!-- Signup-page-only styles: password show/hide button -->
+<style>
+  .password-field {
+    position: relative;
+  }
+
+  .password-field input {
+    width: 100%;
+    padding-right: 44px;
+  }
+
+  .password-toggle {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 6px 10px;
+    opacity: 0.6;
+    transition: opacity 0.15s ease;
+  }
+
+  .password-toggle:hover {
+    opacity: 1;
+  }
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Signup-page-only JS: toggles a password field between hidden dots and visible text -->
+<script>
+  document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var input = document.getElementById(button.dataset.passwordToggle);
+      var isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      button.textContent = isHidden ? '🙈' : '👁';
+      button.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    });
+  });
+</script>
 {% endblock %}
