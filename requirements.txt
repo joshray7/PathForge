@@ -13,5 +13,4 @@ Flask-Migrate
 Flask-Limiter
 dnspython
 Flask-Mail
-psycopg2
-
+psycopg
