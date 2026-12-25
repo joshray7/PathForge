@@ -13,10 +13,13 @@
       <li><a href="{{ url_for('main.profile') }}" class="{{ 'active' if active_nav == 'profile' else '' }}">Profile</a></li>
       <li><a href="{{ url_for('auth.logout') }}">Log out</a></li>
     </ul>
+    <span class="agent-ready-badge" title="This page exposes structured tools an AI agent can use">● Agent Ready</span>
   </aside>
 
   <main class="main-content">
     {% block app_content %}{% endblock %}
   </main>
 </div>
+
+<script src="{{ url_for('static', filename='js/webmcp.js') }}"></script>
 {% endblock %}

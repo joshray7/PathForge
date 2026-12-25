@@ -33,9 +33,11 @@ def create_app(env=None):
 
     from routes.main import main_bp
     from routes.auth import auth_bp
+    from routes.agent import agent_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(agent_bp)
 
     from flask import render_template, request, jsonify
 

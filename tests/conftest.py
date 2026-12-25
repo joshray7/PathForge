@@ -11,6 +11,7 @@ def _seed_software_engineer():
     that could drift out of sync with it."""
     from seed import CAREERS, ROADMAP_MODULES
     from models.career import CareerPath, Module, Lesson
+    from models.project import Project
 
     career_data = next(c for c in CAREERS if c["slug"] == "software-engineer")
     career = CareerPath(
@@ -31,6 +32,10 @@ def _seed_software_engineer():
         for lesson_number, (l_title, l_desc, l_minutes, l_resources) in enumerate(lessons, start=1):
             db.session.add(Lesson(module_id=module.id, number=lesson_number, title=l_title,
                                    description=l_desc, estimated_minutes=l_minutes, resources=l_resources))
+
+    for title, difficulty, est_time, description, skills in career_data["projects"]:
+        db.session.add(Project(career_path_id=career.id, title=title, difficulty=difficulty,
+                                estimated_time=est_time, description=description, skills=skills))
 
     db.session.commit()
 
